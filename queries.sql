@@ -125,3 +125,35 @@ CREATE INDEX IF NOT EXISTS daily_discovery_user_date_idx
 ALTER TABLE public.words
   ADD COLUMN IF NOT EXISTS synonyms TEXT[] DEFAULT '{}',
   ADD COLUMN IF NOT EXISTS antonyms TEXT[] DEFAULT '{}';
+
+-- ============================================================
+--  word_reviews table
+--  Tracks individual review events for historical analytics & streaks.
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS public.word_reviews (
+  id                UUID        DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id           UUID        NOT NULL REFERENCES auth.users(id)   ON DELETE CASCADE,
+  word_id           UUID        NOT NULL REFERENCES public.words(id)  ON DELETE CASCADE,
+  rating            TEXT        NOT NULL CHECK (rating IN ('again', 'hard', 'good', 'easy')),
+  reviewed_at       TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+  previous_interval INTEGER     NOT NULL,
+  new_interval      INTEGER     NOT NULL
+);
+
+ALTER TABLE public.word_reviews ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "word_reviews_select_own"
+  ON public.word_reviews FOR SELECT
+  USING (auth.uid() = user_id);
+
+CREATE POLICY "word_reviews_insert_own"
+  ON public.word_reviews FOR INSERT
+  WITH CHECK (auth.uid() = user_id);
+
+CREATE INDEX IF NOT EXISTS word_reviews_user_date_idx
+  ON public.word_reviews (user_id, reviewed_at DESC);
+
+CREATE INDEX IF NOT EXISTS word_reviews_word_idx
+  ON public.word_reviews (word_id, reviewed_at DESC);
+

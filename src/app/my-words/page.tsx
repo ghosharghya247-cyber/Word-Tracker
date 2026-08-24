@@ -3,7 +3,9 @@ import Link from 'next/link'
 import { createClient } from '@/utils/supabase/server'
 import LogoutButton from '@/components/LogoutButton'
 import DeleteWordButton from '@/components/DeleteWordButton'
+import MasteryBadge from '@/components/MasteryBadge'
 import type { Word } from '@/types/word'
+import { deriveMastery, reviewAccuracy } from '@/types/word'
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -32,9 +34,17 @@ export default async function MyWordsPage() {
   if (!user) redirect('/login')
 
   const { data: words } = await supabase
-    .from('words').select('*').eq('user_id', user.id).order('english_word', { ascending: true })
+    .from('words')
+    .select('*')
+    .eq('user_id', user.id)
+    .order('english_word', { ascending: true })
 
-  const safeWords: Word[] = words ?? []
+  const safeWords: Word[] = (words ?? []).map((w) => ({
+    ...w,
+    review_count: w.review_count ?? 0,
+    correct_count: w.correct_count ?? 0,
+    last_reviewed_at: w.last_reviewed_at ?? null,
+  }))
   const emailInitial = user.email?.[0]?.toUpperCase() ?? '?'
 
   return (
@@ -119,7 +129,7 @@ export default async function MyWordsPage() {
             {safeWords.map((word, i) => {
               const due = isDue(word.next_review_date)
               return (
-                <div key={word.id}
+                <div key={word.id} id={word.id}
                   className="animate-slide-up rounded-2xl border px-5 py-4 transition-all duration-300 hover:shadow-warm hover:-translate-y-0.5"
                   style={{
                     borderColor: 'var(--border-warm)',
@@ -127,7 +137,7 @@ export default async function MyWordsPage() {
                     animationDelay: `${Math.min(i * 40, 300)}ms`,
                   }}>
 
-                  {/* Top: index + English · Bengali + delete */}
+                  {/* Top: index + English · Bengali + mastery badge + delete */}
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-baseline gap-2.5 flex-wrap flex-1 min-w-0">
                       <span className="flex-shrink-0 w-6 text-right text-xs font-semibold tabular-nums"
@@ -139,6 +149,7 @@ export default async function MyWordsPage() {
                       <span className="font-serif text-base font-medium" style={{ color: 'var(--accent-gold)' }}>
                         {word.bengali_translation}
                       </span>
+                      <MasteryBadge level={deriveMastery(word)} />
                     </div>
                     <DeleteWordButton id={word.id} />
                   </div>
@@ -181,6 +192,17 @@ export default async function MyWordsPage() {
                       style={{ background: '#f5ead6', color: 'var(--ink-secondary)' }}>
                       {word.review_interval}d interval
                     </span>
+                    {(() => {
+                      const acc = reviewAccuracy(word)
+                      return acc !== null ? (
+                        <>
+                          <span style={{ color: 'var(--border-warm)' }}>|</span>
+                          <span className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
+                            {word.review_count} review{word.review_count !== 1 ? 's' : ''} · {acc}% accuracy
+                          </span>
+                        </>
+                      ) : null
+                    })()}
                   </div>
                 </div>
               )

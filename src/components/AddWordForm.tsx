@@ -64,14 +64,14 @@ export default function AddWordForm() {
   }
 
   return (
-    <div className="rounded-2xl border p-6 transition-all duration-300 hover:shadow-warm"
+    <div className="rounded-xl border p-5 sm:p-6 transition-all duration-200"
       style={{ borderColor: 'var(--border-warm)', background: 'rgba(255,252,245,0.85)' }}>
 
       {/* Header */}
       <div className="flex items-center gap-3 mb-4">
-        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl shadow-warm-sm"
+        <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg shadow-xs"
           style={{ background: 'linear-gradient(135deg, #6a4b22, #3d2b22)' }}>
-          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="white" strokeWidth={2.5}>
+          <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
         </div>
@@ -85,13 +85,14 @@ export default function AddWordForm() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex gap-3 items-start">
-        <div className="flex-1">
+      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-start">
+        <div className="flex-1 min-w-0">
           <input
             ref={inputRef}
             id="english-word-input"
             type="text"
             value={word}
+            aria-label="English word to add"
             onChange={(e) => {
               setWord(e.target.value)
               if (error || successMsg || spellingHint) clearMessages()
@@ -101,7 +102,7 @@ export default function AddWordForm() {
             maxLength={100}
             autoComplete="off"
             spellCheck
-            className="w-full rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 disabled:opacity-50"
+            className="w-full rounded-xl border px-4 py-2.5 text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus-visible:outline-2 focus-visible:outline-amber-800 disabled:opacity-50"
             style={{
               borderColor: 'var(--border-warm)',
               background: 'var(--parchment)',
@@ -120,7 +121,8 @@ export default function AddWordForm() {
                 {error} Did you mean
               </p>
               <button type="button" onClick={useCorrectSpelling}
-                className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-xs font-semibold transition-all duration-200 hover:shadow-warm-sm"
+                aria-label={`Use corrected spelling ${spellingHint}`}
+                className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-xs font-semibold transition-all duration-200 hover:shadow-xs focus-visible:outline-2 focus-visible:outline-amber-800"
                 style={{ borderColor: '#d4a96a', background: '#fef3d6', color: '#7a5020' }}>
                 <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -151,8 +153,9 @@ export default function AddWordForm() {
 
         <button
           type="submit"
+          aria-label="Add word to library"
           disabled={isPending || !word.trim()}
-          className="flex-shrink-0 inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-parchment-100 shadow-warm-sm transition-all duration-200 hover:shadow-warm hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0"
+          className="flex-shrink-0 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-parchment-100 shadow-xs transition-all duration-200 hover:shadow hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-amber-800"
           style={{ background: 'linear-gradient(135deg, #6a4b22, #3d2b22)' }}
         >
           {isPending ? (

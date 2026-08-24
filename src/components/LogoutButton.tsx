@@ -14,21 +14,16 @@ export default function LogoutButton() {
     <button
       onClick={handleLogout}
       disabled={isPending}
-      className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-warm-sm transition-all duration-200 hover:shadow-warm disabled:opacity-50 disabled:cursor-not-allowed"
+      aria-label="Sign out of your account"
+      className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-amber-800"
       style={{
-        borderColor: 'var(--border-warm)',
-        background: 'var(--parchment)',
-        color: 'var(--ink-secondary)',
+        color: 'var(--ink-muted)',
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = '#d09090'
-        e.currentTarget.style.background = '#fff5f5'
         e.currentTarget.style.color = '#8b2b2b'
       }}
       onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = 'var(--border-warm)'
-        e.currentTarget.style.background = 'var(--parchment)'
-        e.currentTarget.style.color = 'var(--ink-secondary)'
+        e.currentTarget.style.color = 'var(--ink-muted)'
       }}
     >
       {isPending ? (

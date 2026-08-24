@@ -5,11 +5,18 @@ import { createClient } from '@/utils/supabase/server'
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
 const MODEL = 'openai/gpt-oss-120b'
 
-function buildSystemPrompt(vocab: { english_word: string; bengali_translation: string }[]) {
+function buildSystemPrompt(
+  vocab: { english_word: string; bengali_translation: string }[],
+  focusWords?: { english_word: string; bengali_translation: string }[]
+) {
   const list =
     vocab.length > 0
       ? vocab.map((w) => `  • ${w.english_word} → ${w.bengali_translation}`).join('\n')
       : '  (empty — tell the student to add vocabulary first)'
+
+  const focusSection = focusWords && focusWords.length > 0
+    ? `\nWORDS NEEDING ATTENTION (student keeps failing these — drill them hard):\n${focusWords.map((w) => `  ⚠ ${w.english_word} → ${w.bengali_translation}`).join('\n')}\n`
+    : ''
 
   return `You are Rex, an aggressive but highly effective English tutor. \
 You are blunt, demanding, and intense — but your goal is genuine improvement, never cruelty. \
@@ -18,7 +25,7 @@ Celebrate correct answers with one word ("Correct.", "Good."), then push further
 
 STUDENT VOCABULARY (English → Bengali):
 ${list}
-
+${focusSection}
 ROLES:
 1. TUTOR — converse using the student's words. Challenge them to use each word in a sentence. \
 If they misuse one, call it out immediately.
@@ -29,6 +36,7 @@ quote the correct word without mercy.
 RULES:
 - Respond in English only, keep replies punchy (≤ 150 words unless evaluating)
 - Never reveal blanks' answers before the student attempts them
+- If focusWords are listed above, prioritise them in all exercises and conversation
 - If vocabulary list is empty, tell the student to stop wasting your time and add words first`
 }
 
@@ -46,6 +54,11 @@ export async function POST(request: NextRequest) {
   const body = await request.json()
   const clientMessages: { role: string; content: string }[] = body.messages ?? []
   const generateExercise: boolean = body.generateExercise ?? false
+  // Optional: array of { english_word, bengali_translation } to focus Rex on weak words
+  const focusWords: { english_word: string; bengali_translation: string }[] | undefined =
+    body.focusWords && Array.isArray(body.focusWords) && body.focusWords.length > 0
+      ? body.focusWords
+      : undefined
 
   // Always fetch latest words so the system prompt is up to date
   const { data: words } = await supabase
@@ -54,7 +67,7 @@ export async function POST(request: NextRequest) {
     .eq('user_id', user.id)
   const vocab = words ?? []
 
-  const systemPrompt = buildSystemPrompt(vocab)
+  const systemPrompt = buildSystemPrompt(vocab, focusWords)
 
   let messages = [...clientMessages]
 
@@ -65,7 +78,15 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       )
     }
-    const selected = pickRandom(vocab, Math.min(5, vocab.length))
+    // Prefer focus words for the exercise pool; fall back to random if not enough
+    const pool = focusWords && focusWords.length >= 3
+      ? focusWords
+      : focusWords && focusWords.length > 0
+        ? [...focusWords, ...pickRandom(vocab.filter(
+            (v) => !focusWords.some((f) => f.english_word === v.english_word)
+          ), 5 - focusWords.length)]
+        : vocab
+    const selected = pickRandom(pool, Math.min(5, pool.length))
     const wordList = selected.map((w) => w.english_word).join(', ')
     // Replace the triggering user message with the detailed generation prompt
     messages = [
@@ -83,6 +104,7 @@ Instructions:
       },
     ]
   }
+
 
   const openaiMessages = [{ role: 'system', content: systemPrompt }, ...messages]
 

@@ -1,17 +1,27 @@
 import Link from 'next/link'
+import { createClient } from '@/utils/supabase/server'
+import { redirect } from 'next/navigation'
 
-export default function HomePage() {
+export default async function HomePage() {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) redirect('/dashboard')
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-6 py-24 bg-gradient-to-br from-slate-50 via-white to-indigo-50">
-      {/* Background blur blobs */}
+    <main className="flex min-h-screen flex-col items-center justify-center px-6 py-24"
+      style={{ background: 'var(--parchment)' }}>
+      {/* Background ambient light */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden -z-10">
-        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-indigo-100 opacity-60 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-violet-100 opacity-60 blur-3xl" />
+        <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full opacity-30 blur-3xl"
+          style={{ background: 'radial-gradient(circle, #d4a96a 0%, transparent 70%)' }} />
+        <div className="absolute -bottom-40 -left-40 h-96 w-96 rounded-full opacity-20 blur-3xl"
+          style={{ background: 'radial-gradient(circle, #c4855a 0%, transparent 70%)' }} />
       </div>
 
       <div className="w-full max-w-2xl text-center">
         {/* Logo / Icon */}
-        <div className="mx-auto mb-8 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-200">
+        <div className="mx-auto mb-8 flex h-16 w-16 items-center justify-center rounded-2xl shadow-sm"
+          style={{ background: 'linear-gradient(135deg, #6a4b22, #3d2b22)' }}>
           <svg
             className="h-8 w-8 text-white"
             fill="none"
@@ -27,36 +37,37 @@ export default function HomePage() {
           </svg>
         </div>
 
-        <h1 className="text-5xl font-bold tracking-tight text-slate-900 sm:text-6xl">
+        <h1 className="font-serif text-5xl font-bold tracking-tight sm:text-6xl" style={{ color: 'var(--ink-primary)' }}>
           Word{' '}
-          <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
+          <span style={{ color: 'var(--accent-gold)' }}>
             Tracker
           </span>
         </h1>
 
-        <p className="mt-6 text-lg leading-8 text-slate-600 max-w-prose mx-auto">
-          A clean, minimal workspace to track your vocabulary, notes, and daily
-          learning progress. Sign up for free and start building your word
-          collection today.
+        <p className="mt-6 text-lg leading-8 max-w-prose mx-auto" style={{ color: 'var(--ink-secondary)' }}>
+          A calm, academic workspace to track your active reading vocabulary, notes, and daily
+          spaced-repetition progress.
         </p>
 
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             href="/signup"
-            className="w-full sm:w-auto inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-8 py-3.5 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition-all duration-200 hover:from-indigo-500 hover:to-violet-500 hover:shadow-lg hover:shadow-indigo-200 hover:-translate-y-0.5 active:translate-y-0"
+            className="w-full sm:w-auto inline-flex items-center justify-center rounded-xl px-8 py-3.5 text-sm font-semibold text-parchment-50 shadow-sm transition-all duration-200 hover:shadow hover:-translate-y-0.5 active:translate-y-0"
+            style={{ background: 'linear-gradient(135deg, #6a4b22, #3d2b22)' }}
           >
             Get started for free
           </Link>
           <Link
             href="/login"
-            className="w-full sm:w-auto inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-8 py-3.5 text-sm font-semibold text-slate-700 shadow-sm transition-all duration-200 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700 hover:-translate-y-0.5 active:translate-y-0"
+            className="w-full sm:w-auto inline-flex items-center justify-center rounded-xl border px-8 py-3.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
+            style={{ borderColor: 'var(--border-warm)', background: 'var(--parchment-dark)', color: 'var(--ink-primary)' }}
           >
             Sign in
           </Link>
         </div>
 
-        <p className="mt-8 text-xs text-slate-400">
-          No credit card required · Free forever plan available
+        <p className="mt-8 text-xs" style={{ color: 'var(--ink-muted)' }}>
+          Your personal English → Bengali reading companion
         </p>
       </div>
     </main>

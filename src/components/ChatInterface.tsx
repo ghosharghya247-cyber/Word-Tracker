@@ -8,9 +8,22 @@ interface Message {
   isStreaming?: boolean
 }
 
-const WELCOME: Message = {
+interface FocusWord {
+  english_word: string
+  bengali_translation: string
+}
+
+const DEFAULT_WELCOME: Message = {
   role: 'assistant',
   content: `I'm Rex — your English tutor. No hand-holding here.\n\nI have your vocabulary list. Ask me something useful, or hit **Generate Exercise** and I'll test what you actually know.\n\nWell? What are you waiting for?`,
+}
+
+function makeWeakWordWelcome(words: FocusWord[]): Message {
+  const list = words.map((w) => `**${w.english_word}**`).join(', ')
+  return {
+    role: 'assistant',
+    content: `Right. We're going to fix your weak spots today.\n\nYou keep getting these wrong: ${list}.\n\nWe're drilling these until you stop embarrassing yourself. Ready? Use one of those words in a sentence. Now.`,
+  }
 }
 
 // ─── Simple inline renderer (bold, numbered blanks, line breaks) ───────────────
@@ -63,8 +76,17 @@ function TypingDots() {
 }
 
 // ─── Main component ────────────────────────────────────────────────────────────
-export default function ChatInterface({ wordCount }: { wordCount: number }) {
-  const [messages, setMessages] = useState<Message[]>([WELCOME])
+export default function ChatInterface({
+  wordCount,
+  focusWords,
+}: {
+  wordCount: number
+  focusWords?: FocusWord[]
+}) {
+  const hasFocus = focusWords && focusWords.length > 0
+  const welcome = hasFocus ? makeWeakWordWelcome(focusWords!) : DEFAULT_WELCOME
+
+  const [messages, setMessages] = useState<Message[]>([welcome])
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -106,7 +128,11 @@ export default function ChatInterface({ wordCount }: { wordCount: number }) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           signal: controller.signal,
-          body: JSON.stringify({ messages: history, generateExercise }),
+          body: JSON.stringify({
+            messages: history,
+            generateExercise,
+            ...(hasFocus ? { focusWords } : {}),
+          }),
         })
 
         if (!res.ok) {
