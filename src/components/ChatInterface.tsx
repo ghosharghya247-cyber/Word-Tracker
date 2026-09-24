@@ -1,6 +1,8 @@
 'use client'
 
 import { useState, useRef, useEffect, useCallback } from 'react'
+import Link from 'next/link'
+import Icon from './Icon'
 
 interface Message {
   role: 'user' | 'assistant'
@@ -30,7 +32,7 @@ function makeWeakWordWelcome(words: FocusWord[]): Message {
 function MsgContent({ text }: { text: string }) {
   const lines = text.split('\n')
   return (
-    <div className="space-y-0.5 leading-relaxed font-serif text-[15px]">
+    <div className="rex-message-content">
       {lines.map((line, li) => {
         if (!line) return <div key={li} className="h-1" />
         // split on (N)_____ patterns and **bold**
@@ -49,7 +51,7 @@ function MsgContent({ text }: { text: string }) {
                 )
               }
               if (/^\*\*[^*]+\*\*$/.test(part)) {
-                return <strong key={pi} className="font-bold text-ink-900">{part.slice(2, -2)}</strong>
+                return <strong key={pi} className="font-semibold">{part.slice(2, -2)}</strong>
               }
               return <span key={pi}>{part}</span>
             })}
@@ -89,13 +91,14 @@ export default function ChatInterface({
   const [messages, setMessages] = useState<Message[]>([welcome])
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const bottomRef = useRef<HTMLDivElement>(null)
+  const messagesRef = useRef<HTMLDivElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const abortRef = useRef<AbortController | null>(null)
 
   // Auto-scroll to bottom on new messages
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+    const container = messagesRef.current
+    if (container) container.scrollTo({ top: container.scrollHeight, behavior: 'auto' })
   }, [messages])
 
   // Auto-resize textarea
@@ -207,11 +210,11 @@ export default function ChatInterface({
         textareaRef.current?.focus()
       }
     },
-    [isLoading, messages]
+    [isLoading, messages, hasFocus, focusWords]
   )
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault()
       const trimmed = input.trim()
       if (trimmed && !isLoading) sendMessage(trimmed)
@@ -235,116 +238,46 @@ export default function ChatInterface({
 
   function handleStop() {
     abortRef.current?.abort()
+    setMessages(prev => prev.map(msg => msg.isStreaming ? { ...msg, isStreaming: false, content: msg.content || 'Response stopped. Send a message to continue.' } : msg))
   }
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden">
-      {/* ── Generate Exercise button bar ── */}
-      <div className="flex-shrink-0 border-b px-4 py-2.5"
-        style={{ borderColor: 'var(--border-warm)', background: 'rgba(255,252,245,0.7)' }}>
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
-          <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
-            {wordCount > 0
-              ? `Rex has access to your ${wordCount} saved ${wordCount === 1 ? 'word' : 'words'}.`
-              : '⚠️ No vocabulary saved yet — add words on the Dashboard first.'}
-          </p>
-          <button
-            onClick={handleGenerateExercise}
-            disabled={isLoading || wordCount === 0}
-            className="inline-flex flex-shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold text-parchment-50 shadow-warm-sm transition-all duration-200 hover:shadow-warm hover:-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-            style={{ background: 'linear-gradient(135deg, #8b2b2b, #5c1c1c)' }}
-          >
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-            Generate Exercise
-          </button>
+    <section className="rex-studio" aria-label="Practice with Rex">
+      <header className="rex-toolbar">
+        <div className="rex-partner">
+          <span className="rex-avatar"><Icon name="chat" size={22} /></span>
+          <div><h2>Rex <span>Your practice partner</span></h2>
+            <p>{wordCount > 0 ? `${wordCount} saved ${wordCount === 1 ? 'word' : 'words'} to put into practice` : 'Add a few words to start practicing.'}</p>
+          </div>
         </div>
-      </div>
-
-      {/* ── Messages area ── */}
-      <div className="flex-1 overflow-y-auto px-4 py-6">
-        <div className="mx-auto max-w-3xl space-y-4">
-          {messages.map((msg, i) => (
-            <div
-              key={i}
-              className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in`}
-            >
-              {msg.role === 'assistant' && (
-                <div className="mr-2.5 mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold text-white shadow-sm"
-                  style={{ background: 'linear-gradient(135deg, #8b2b2b, #5c1c1c)' }}>
-                  R
-                </div>
-              )}
-              <div
-                className={`max-w-[80%] rounded-2xl px-4 py-3 text-sm shadow-warm-sm ${
-                  msg.role === 'user'
-                    ? 'rounded-tr-sm text-white'
-                    : 'rounded-tl-sm border'
-                }`}
-                style={
-                  msg.role === 'user'
-                    ? { background: 'linear-gradient(135deg, #6a4b22, #3d2b22)' }
-                    : { borderColor: 'var(--border-warm)', background: 'rgba(255,252,245,0.85)', color: 'var(--ink-primary)' }
-                }
-              >
-                {msg.role === 'assistant' && msg.isStreaming && !msg.content ? (
-                  <TypingDots />
-                ) : (
-                  <MsgContent text={msg.content} />
-                )}
-                {msg.isStreaming && msg.content && (
-                  <span className="ml-0.5 inline-block h-3.5 w-0.5 animate-pulse rounded-full bg-amber-500" />
-                )}
-              </div>
+        <button onClick={handleGenerateExercise} disabled={isLoading || wordCount === 0} className="studio-button small">
+          <Icon name="spark" size={18} /> Generate Exercise
+        </button>
+      </header>
+      {hasFocus && <div className="rex-focus"><span className="eyebrow">TODAY’S FOCUS</span>{focusWords.map(word => <span key={word.english_word}>{word.english_word}</span>)}</div>}
+      {wordCount === 0 && <div className="rex-empty"><Link className="text-link" href="/dashboard#add-word-section">Add vocabulary <Icon name="arrow" size={16} /></Link></div>}
+      <div ref={messagesRef} className="rex-messages" role="log" aria-label="Conversation with Rex" aria-live="polite" aria-relevant="additions text">
+        {messages.map((msg, i) => (
+          <div key={i} className={`rex-message ${msg.role === 'user' ? 'from-user' : 'from-rex'}`}>
+            {msg.role === 'assistant' && <span className="rex-avatar" aria-hidden="true">R</span>}
+            <div className="rex-bubble">
+              <span className="rex-message-author">{msg.role === 'assistant' ? 'Rex' : 'You'}</span>
+              {msg.role === 'assistant' && msg.isStreaming && !msg.content ? <TypingDots /> : <MsgContent text={msg.content} />}
             </div>
-          ))}
-          <div ref={bottomRef} />
-        </div>
+          </div>
+        ))}
       </div>
-
-      {/* ── Input bar ── */}
-      <div className="flex-shrink-0 border-t px-4 py-3"
-        style={{ borderColor: 'var(--border-warm)', background: 'rgba(253,248,240,0.85)' }}>
-        <div className="mx-auto flex max-w-3xl items-end gap-3">
-          <textarea
-            ref={textareaRef}
-            value={input}
-            onChange={(e) => { setInput(e.target.value); resizeTextarea() }}
-            onKeyDown={handleKeyDown}
-            placeholder="Type your answer or question… (Enter to send, Shift+Enter for newline)"
-            rows={1}
-            disabled={isLoading}
-            className="flex-1 resize-none rounded-xl border px-4 py-2.5 text-sm transition-all focus:outline-none focus:ring-2 disabled:opacity-50"
-            style={{
-              maxHeight: '120px',
-              borderColor: 'var(--border-warm)',
-              background: 'var(--parchment)',
-              color: 'var(--ink-primary)',
-              '--tw-ring-color': 'rgba(176,124,58,0.3)',
-            } as React.CSSProperties}
-          />
-
-          {isLoading ? (
-            <button
-              onClick={handleStop}
-              className="flex-shrink-0 rounded-xl border px-4 py-2.5 text-xs font-semibold text-white transition-colors"
-              style={{ background: 'linear-gradient(135deg, #8b2b2b, #5c1c1c)' }}
-            >
-              Stop
-            </button>
-          ) : (
-            <button
-              onClick={() => { const t = input.trim(); if (t) sendMessage(t) }}
-              disabled={!input.trim()}
-              className="flex-shrink-0 rounded-xl px-4 py-2.5 text-xs font-semibold text-parchment-50 shadow-warm-sm transition-all hover:shadow-warm hover:-translate-y-0.5 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-              style={{ background: 'linear-gradient(135deg, #6a4b22, #3d2b22)' }}
-            >
-              Send
-            </button>
-          )}
+      <div className="rex-composer">
+        <label htmlFor="rex-message" className="eyebrow">YOUR TURN</label>
+        <div className="rex-input-row">
+          <textarea id="rex-message" aria-label="Message to Rex" ref={textareaRef} value={input}
+            onChange={e => { setInput(e.target.value); resizeTextarea() }} onKeyDown={handleKeyDown}
+            placeholder="Try a sentence, or ask Rex a question…" rows={2} disabled={isLoading} />
+          {isLoading ? <button onClick={handleStop} className="studio-button small rex-stop">Stop</button> :
+            <button onClick={() => { const text = input.trim(); if (text) sendMessage(text) }} disabled={!input.trim()} className="studio-button small">Send <Icon name="arrow" size={17} /></button>}
         </div>
+        <p className="rex-input-hint">Enter to send · Shift + Enter for a new line</p>
       </div>
-    </div>
+    </section>
   )
 }

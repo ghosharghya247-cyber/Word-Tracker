@@ -94,7 +94,7 @@ function WordRow({ word, index, onAdd }: {
               id={`add-discovery-word-${index}`}
               aria-label={`Add ${word.english_word} to your library`}
               className="inline-flex items-center gap-1 rounded-md px-3 py-1 text-xs font-semibold text-parchment-50 shadow-xs transition-all duration-150 hover:shadow hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-amber-800"
-              style={{ background: 'linear-gradient(135deg, #6a4b22, #3d2b22)' }}
+              style={{ background: 'linear-gradient(135deg, #264f43, #193d32)' }}
             >
               {isAdding ? 'Adding…' : '+ Add'}
             </button>
@@ -105,7 +105,7 @@ function WordRow({ word, index, onAdd }: {
       {/* Mobile Compact 2-Line Layout (below sm) */}
       <div className="flex sm:hidden items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <span className="text-xs font-bold" style={{ color: 'var(--accent-gold)' }}>
               {index + 1}.
             </span>
@@ -123,7 +123,7 @@ function WordRow({ word, index, onAdd }: {
 
         <div className="flex-shrink-0 pt-0.5">
           {isDone ? (
-            <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ${
+            <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${
               status.state === 'added'
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                 : 'bg-parchment-100 border border-parchment-300 text-ink-500'
@@ -137,7 +137,7 @@ function WordRow({ word, index, onAdd }: {
               id={`add-discovery-word-${index}`}
               aria-label={`Add ${word.english_word} to your library`}
               className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold text-parchment-50 shadow-xs transition-all duration-150 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-amber-800"
-              style={{ background: 'linear-gradient(135deg, #6a4b22, #3d2b22)' }}
+              style={{ background: 'linear-gradient(135deg, #264f43, #193d32)' }}
             >
               {isAdding ? 'Adding…' : '+ Add'}
             </button>
@@ -215,14 +215,14 @@ export default function DailyDiscovery() {
   return (
     <section id="daily-discovery"
       className="rounded-xl border p-4 sm:p-5 transition-all duration-200"
-      style={{ borderColor: 'var(--border-warm)', background: 'rgba(255,252,245,0.85)' }}>
+      style={{ borderColor: 'var(--border-warm)', background: '#fffefa' }}>
 
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 mb-2 border-b"
+      <div className="discovery-header"
         style={{ borderColor: 'var(--border-subtle)' }}>
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg shadow-xs"
-            style={{ background: 'linear-gradient(135deg, #6a4b22, #3d2b22)' }}>
+        <div className="discovery-title">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg shadow-xs"
+            style={{ background: 'linear-gradient(135deg, #264f43, #193d32)' }}>
             <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round"
                 d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
@@ -239,17 +239,17 @@ export default function DailyDiscovery() {
         </div>
 
         {!loading && !error && words.length > 0 && (
-          <div className="flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
-            style={{ borderColor: 'var(--border-warm)', color: 'var(--accent-gold)', background: '#fef9ee' }}>
-            <span className="inline-block h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: 'var(--accent-gold)' }} />
-            {addedCount > 0 ? `${addedCount} added today` : '5 words'}
+          <div className="discovery-count"
+            style={{ borderColor: 'var(--border-warm)', color: 'var(--accent-gold)', background: 'var(--parchment-dark)' }}>
+            <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ background: 'var(--accent-gold)' }} />
+            {addedCount > 0 ? `${addedCount} added today` : `${words.length} words`}
           </div>
         )}
       </div>
 
       {/* Table Header (Desktop) */}
       {!loading && !error && words.length > 0 && (
-        <div className="hidden sm:grid sm:grid-cols-12 items-center gap-3 px-3 py-1.5 mb-1 text-[11px] uppercase tracking-wider font-semibold border-b"
+        <div className="hidden sm:grid sm:grid-cols-12 items-center gap-3 px-3 py-1.5 mb-1 text-xs uppercase tracking-wider font-semibold border-b"
           style={{ borderColor: 'var(--border-subtle)', color: 'var(--ink-muted)' }}>
           <div className="col-span-1 text-center">#</div>
           <div className="col-span-3">Word</div>
@@ -268,7 +268,7 @@ export default function DailyDiscovery() {
         <div className="rounded-lg border px-4 py-5 text-center"
           style={{ borderColor: '#f0b8b8', background: '#fff5f5' }}>
           <p className="text-xs font-semibold text-red-700">Could not load today&apos;s discoveries</p>
-          <p className="text-[11px] text-red-500 mt-0.5">{error}</p>
+          <p className="text-xs text-red-500 mt-0.5">{error}</p>
           <button onClick={load}
             className="mt-2.5 inline-flex items-center gap-1 rounded-md bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-700 transition-colors">
             <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

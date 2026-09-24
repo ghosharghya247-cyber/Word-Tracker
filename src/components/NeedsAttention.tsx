@@ -46,7 +46,7 @@ export default function NeedsAttention({ weakWords }: Props) {
             <h2 className="font-serif text-sm font-bold" style={{ color: '#6b2020' }}>
               Needs Attention
             </h2>
-            <p className="text-[10px]" style={{ color: '#a05050' }}>
+            <p className="text-xs" style={{ color: '#a05050' }}>
               {hasWeakWords
                 ? `${weakWords.length} word${weakWords.length !== 1 ? 's' : ''} with high failure rate`
                 : 'No weak words detected'}
@@ -103,7 +103,7 @@ export default function NeedsAttention({ weakWords }: Props) {
                   <span className="text-sm font-bold tabular-nums" style={{ color: '#8b2b2b' }}>
                     {failPct}%
                   </span>
-                  <p className="text-[9px] leading-tight" style={{ color: '#c08080' }}>failed</p>
+                  <p className="text-xs leading-tight" style={{ color: '#c08080' }}>failed</p>
                 </div>
 
                 {/* Thin failure bar */}

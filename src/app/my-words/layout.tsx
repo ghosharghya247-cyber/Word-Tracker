@@ -1,3 +1,4 @@
+import AppShell from '@/components/AppShell'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -6,5 +7,5 @@ export const metadata: Metadata = {
 }
 
 export default function MyWordsLayout({ children }: { children: React.ReactNode }) {
-  return children
+  return <AppShell>{children}</AppShell>
 }

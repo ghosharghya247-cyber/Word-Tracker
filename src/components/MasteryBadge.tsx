@@ -38,7 +38,7 @@ const CONFIG: Record<
 
 export default function MasteryBadge({ level, size = 'sm' }: Props) {
   const c = CONFIG[level]
-  const textSize = size === 'md' ? 'text-xs' : 'text-[10px]'
+  const textSize = size === 'md' ? 'text-xs' : 'text-xs'
   const px = size === 'md' ? 'px-2.5 py-0.5' : 'px-2 py-0.5'
 
   return (

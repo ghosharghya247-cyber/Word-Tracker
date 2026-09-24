@@ -64,13 +64,13 @@ export default function AddWordForm() {
   }
 
   return (
-    <div className="rounded-xl border p-5 sm:p-6 transition-all duration-200"
-      style={{ borderColor: 'var(--border-warm)', background: 'rgba(255,252,245,0.85)' }}>
+    <div className="add-word-form rounded-xl border p-5 sm:p-6 transition-all duration-200"
+      style={{ borderColor: 'var(--border-warm)', background: '#fffefa' }}>
 
       {/* Header */}
       <div className="flex items-center gap-3 mb-4">
         <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg shadow-xs"
-          style={{ background: 'linear-gradient(135deg, #6a4b22, #3d2b22)' }}>
+          style={{ background: 'linear-gradient(135deg, #264f43, #193d32)' }}>
           <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
@@ -133,7 +133,7 @@ export default function AddWordForm() {
           )}
 
           {error && !spellingHint && (
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-red-600">
+            <p role="alert" className="mt-2 flex items-center gap-1.5 text-xs text-red-600">
               <svg className="h-3.5 w-3.5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
               </svg>
@@ -142,7 +142,7 @@ export default function AddWordForm() {
           )}
 
           {successMsg && (
-            <p className="mt-2 flex items-center gap-1.5 text-xs text-emerald-700">
+            <p role="status" className="mt-2 flex items-center gap-1.5 text-xs text-emerald-700">
               <svg className="h-3.5 w-3.5 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
               </svg>
@@ -156,7 +156,7 @@ export default function AddWordForm() {
           aria-label="Add word to library"
           disabled={isPending || !word.trim()}
           className="flex-shrink-0 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-parchment-100 shadow-xs transition-all duration-200 hover:shadow hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-amber-800"
-          style={{ background: 'linear-gradient(135deg, #6a4b22, #3d2b22)' }}
+          style={{ background: 'linear-gradient(135deg, #264f43, #193d32)' }}
         >
           {isPending ? (
             <>

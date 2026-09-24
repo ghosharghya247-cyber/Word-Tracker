@@ -1,3 +1,4 @@
+import StudyHeading from '@/components/StudyHeading'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/utils/supabase/server'
@@ -17,7 +18,7 @@ export default async function WeakFlashcardsPage() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-sm"
+      <div className="flex min-h-[calc(100dvh-130px)] items-center justify-center text-sm"
         style={{ background: 'var(--parchment)', color: '#8b2b2b' }}>
         Failed to load words: {error.message}
       </div>
@@ -37,7 +38,7 @@ export default async function WeakFlashcardsPage() {
     .sort((a, b) => weakScore(b) - weakScore(a))
 
   return (
-    <div className="min-h-screen" style={{ background: 'var(--parchment)' }}>
+    <div className="min-h-[calc(100dvh-130px)]" style={{ background: 'var(--parchment)' }}>
       {/* Ambient blobs */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden -z-10">
         <div className="absolute -top-32 -right-32 h-96 w-96 rounded-full opacity-25 blur-3xl"
@@ -46,34 +47,8 @@ export default async function WeakFlashcardsPage() {
           style={{ background: 'radial-gradient(circle, #d4a96a 0%, transparent 70%)' }} />
       </div>
 
-      {/* Navbar */}
-      <header className="sticky top-0 z-40 border-b backdrop-blur-xl"
-        style={{ borderColor: 'var(--border-warm)', background: 'rgba(253,248,240,0.85)' }}>
-        <div className="mx-auto flex max-w-2xl items-center justify-between px-6 py-4">
-          <Link href="/dashboard"
-            className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium shadow-warm-sm transition-all duration-200 hover:shadow-warm"
-            style={{ borderColor: 'var(--border-warm)', background: 'var(--parchment)', color: 'var(--ink-secondary)' }}>
-            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Dashboard
-          </Link>
-
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg shadow-warm-sm"
-              style={{ background: 'linear-gradient(135deg, #8b2b2b, #5c1c1c)' }}>
-              <span className="text-sm">⚠️</span>
-            </div>
-            <span className="font-serif text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
-              Needs Attention
-            </span>
-          </div>
-
-          <div className="w-20" />
-        </div>
-      </header>
-
       <main className="mx-auto max-w-2xl px-6 py-12">
+        <StudyHeading mode="cards" weak={true} />
         {weakWords.length === 0 ? (
           <div className="flex flex-col items-center justify-center text-center py-20 animate-slide-up">
             <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-2xl text-4xl shadow-warm"
